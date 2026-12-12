@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VS Luxury — Designer Bags, Watches, Fragrance & More</title>
+  <meta name="description" content="VS Luxury: authentic designer products from Michael Kors, Dior, Gucci, Stanley, Coach, Prada, Versace and Burberry." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="announcement">Complimentary shipping on all orders · 100% authentic, guaranteed</div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#" class="logo" aria-label="VS Luxury home">
+        <span class="logo-mark">VS</span>
+        <span class="logo-word">LUXURY</span>
+      </a>
+      <nav class="main-nav" aria-label="Categories" id="categoryNav"></nav>
+      <div class="header-actions">
+        <button class="icon-btn" id="wishlistBtn" aria-label="Wishlist">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.1 8.4 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.3h2C13.8 6.1 15.2 5 17.2 5c3.5 0 5.7 3.4 4.3 6.8C19.5 16.4 12 21 12 21z"/></svg>
+          <span class="count" id="wishlistCount">0</span>
+        </button>
+        <button class="icon-btn" id="bagBtn" aria-label="Shopping bag">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l1 14H5L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
+          <span class="count" id="bagCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-content">
+      <p class="eyebrow">The Winter Edit</p>
+      <h1>Timeless pieces from<br />the world's finest houses</h1>
+      <p class="hero-sub" id="heroTagline"></p>
+      <a href="#shop" class="btn btn-gold">Shop the collection</a>
+    </div>
+  </section>
+
+  <section class="brand-strip" aria-label="Brands">
+    <div class="brand-strip-inner" id="brandStrip"></div>
+  </section>
+
+  <main id="shop" class="shop">
+    <div class="shop-head">
+      <div>
+        <h2 id="resultsTitle">All products</h2>
+        <p class="results-count" id="resultsCount"></p>
+      </div>
+      <div class="toolbar">
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="searchInput" placeholder="Search products or brands" aria-label="Search" />
+        </label>
+        <select id="brandSelect" aria-label="Filter by brand"></select>
+        <select id="sortSelect" aria-label="Sort">
+          <option value="featured">Featured</option>
+          <option value="price-asc">Price: low to high</option>
+          <option value="price-desc">Price: high to low</option>
+          <option value="name">Name A–Z</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid" id="productGrid"></div>
+    <p class="empty" id="emptyState" hidden>No products match your search. <button class="link-btn" id="clearFilters">Clear filters</button></p>
+  </main>
+
+  <section class="promise">
+    <div><h3>Authenticity guaranteed</h3><p>Every piece is sourced from authorised channels and checked by our team.</p></div>
+    <div><h3>Gift-ready packaging</h3><p>Signature VS Luxury box and ribbon with every order.</p></div>
+    <div><h3>Personal shopping</h3><p>Can't find what you want? Message us and we'll source it for you.</p></div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="logo footer-logo"><span class="logo-mark">VS</span><span class="logo-word">LUXURY</span></div>
+    <p id="footerContact"></p>
+    <p class="fine">Brand names are trademarks of their respective owners. VS Luxury is an independent retailer.</p>
+    <p class="fine">© <span id="year"></span> VS Luxury</p>
+  </footer>
+
+  <!-- Product detail -->
+  <div class="modal" id="productModal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="close-btn" data-close aria-label="Close">×</button>
+      <div class="modal-media" id="modalMedia"></div>
+      <div class="modal-info">
+        <p class="brand-label" id="modalBrand"></p>
+        <h3 id="modalTitle"></h3>
+        <p class="modal-price" id="modalPrice"></p>
+        <p class="modal-desc" id="modalDesc"></p>
+        <p class="modal-meta" id="modalMeta"></p>
+        <div class="modal-actions">
+          <button class="btn btn-dark" id="modalAdd">Add to bag</button>
+          <button class="btn btn-outline" id="modalWish">♡ Wishlist</button>
+        </div>
+        <a class="btn btn-whatsapp" id="modalWhatsapp" target="_blank" rel="noopener" hidden>Enquire on WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bag / wishlist drawer -->
+  <aside class="drawer" id="drawer" hidden>
+    <div class="drawer-backdrop" data-close-drawer></div>
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="drawer-head">
+        <h3 id="drawerTitle">Your bag</h3>
+        <button class="close-btn" data-close-drawer aria-label="Close">×</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+      <div class="drawer-foot" id="drawerFoot"></div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="products.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
