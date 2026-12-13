@@ -25,3 +25,14 @@ Everything you'd edit is in `products.js`:
 Products without a photo show a drawn illustration in the product's `color`. To use a real photo, put it in an `images/` folder and set `image: "images/your-photo.jpg"` on the product.
 
 Prices and products in this file are samples. Replace them with your real stock.
+
+## Security
+
+The site has no server, database, login or payment step, so there is nothing for an attacker to log into or steal from it. On top of that:
+
+- **Content Security Policy** (in `index.html` and `_headers`): the page only runs its own scripts and only loads fonts from Google Fonts, so injected scripts are blocked.
+- **`_headers`**: on Netlify or Cloudflare Pages this also blocks other sites from framing the shop (clickjacking), forces HTTPS and turns off camera, microphone and location access.
+- **Saved bag and wishlist are checked on load**: unknown products are dropped and quantities are capped at 10. Prices always come from `products.js`, never from the browser.
+- **Contact details are cleaned**: the WhatsApp number keeps digits only, and links are escaped.
+
+Customers can still edit the text of a WhatsApp or email order before sending it, so always check prices against `products.js` before confirming an order.

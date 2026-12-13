@@ -9,25 +9,47 @@
     style: "currency", currency: STORE.currency, maximumFractionDigits: 0,
   });
 
+  const MAX_QTY = 10;
+  const isKnownId = (id) => typeof id === "string" && Object.prototype.hasOwnProperty.call(byId, id);
+
   const state = {
     category: "All",
     brand: "All",
     query: "",
     sort: "featured",
-    bag: load("vs-bag", {}),          // { productId: qty }
-    wishlist: new Set(load("vs-wish", [])),
+    bag: loadBag(),                   // { productId: qty }
+    wishlist: loadWishlist(),
     open: null,                       // product shown in the modal
     drawer: null,                     // "bag" | "wishlist"
   };
 
-  function load(key, fallback) {
-    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+  function load(key) {
+    try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+  }
+  // Storage can be edited by anyone with the browser's dev tools, so only keep
+  // known product ids and sane whole-number quantities. Prices always come from
+  // the catalogue, never from storage.
+  function loadBag() {
+    const raw = load("vs-bag");
+    const bag = {};
+    if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+      for (const [id, qty] of Object.entries(raw)) {
+        if (isKnownId(id) && Number.isInteger(qty) && qty > 0) bag[id] = Math.min(qty, MAX_QTY);
+      }
+    }
+    return bag;
+  }
+  function loadWishlist() {
+    const raw = load("vs-wish");
+    return new Set(Array.isArray(raw) ? raw.filter(isKnownId) : []);
   }
   function save() {
     // Drop anything no longer in the catalogue.
-    for (const id of Object.keys(state.bag)) if (!byId[id]) delete state.bag[id];
-    localStorage.setItem("vs-bag", JSON.stringify(state.bag));
-    localStorage.setItem("vs-wish", JSON.stringify([...state.wishlist].filter((id) => byId[id])));
+    for (const id of Object.keys(state.bag)) if (!isKnownId(id)) delete state.bag[id];
+    try {
+      localStorage.setItem("vs-bag", JSON.stringify(state.bag));
+      localStorage.setItem("vs-wish", JSON.stringify([...state.wishlist].filter(isKnownId)));
+    } catch { /* storage full or blocked: keep working without saving */ }
   }
 
   const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -85,7 +107,7 @@
   };
 
   function illustration(p) {
-    const c = p.color || "#c9a27e";
+    const c = /^#[0-9a-fA-F]{6}$/.test(p.color) ? p.color : "#c9a27e";
     const d = shade(c, -45);
     const draw = SHAPES[p.category] || SHAPES.Accessories;
     return `<svg viewBox="0 0 400 500" role="img" aria-label="${escapeHtml(p.brand + " " + p.name)}">
@@ -99,8 +121,9 @@
     </svg>`;
   }
 
+  const safeImage = (url) => typeof url === "string" && /^(https:\/\/|images\/)/.test(url) ? url : "";
   function media(p) {
-    return p.image
+    return safeImage(p.image)
       ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.brand + " " + p.name)}" loading="lazy" />`
       : illustration(p);
   }
@@ -173,8 +196,10 @@
     setCount($("#wishlistCount"), state.wishlist.size);
   }
 
+  const WA_NUMBER = String(STORE.whatsapp || "").replace(/\D/g, "");
+  const IG_HANDLE = String(STORE.instagram || "").replace(/[^A-Za-z0-9._]/g, "");
   function whatsappLink(text) {
-    return STORE.whatsapp ? `https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(text)}` : "";
+    return WA_NUMBER ? `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}` : "";
   }
 
   function openProduct(id) {
@@ -233,7 +258,7 @@
         <div class="line-item">
           <div class="line-thumb" data-view="${p.id}">${media(p)}</div>
           <div><p class="brand-label">${escapeHtml(p.brand)}</p><p class="line-name">${escapeHtml(p.name)}</p><p class="price">${priceHtml(p)}</p></div>
-          <div class="line-right"><button class="btn btn-dark" style="padding:8px 12px;font-size:11px" data-add="${p.id}">Add</button>
+          <div class="line-right"><button class="btn btn-dark btn-small" data-add="${p.id}">Add</button>
             <button class="remove" data-wish="${p.id}">Remove</button></div>
         </div>`).join("") : `<p class="drawer-empty">Your wishlist is empty.<br />Tap ♡ on any piece to save it here.</p>`;
       foot.innerHTML = "";
@@ -257,12 +282,12 @@
     const total = lines.reduce((s, { p, qty }) => s + p.price * qty, 0);
     const summary = lines.map(({ p, qty }) => `• ${qty} × ${p.brand} ${p.name} — ${money.format(p.price * qty)}`).join("\n");
     const wa = whatsappLink(`Hi ${STORE.name}, I'd like to order:\n${summary}\nTotal: ${money.format(total)}`);
-    const mail = `mailto:${STORE.email}?subject=${encodeURIComponent("Order enquiry")}&body=${encodeURIComponent(`I'd like to order:\n${summary}\nTotal: ${money.format(total)}`)}`;
+    const mail = `mailto:${encodeURIComponent(STORE.email)}?subject=${encodeURIComponent("Order enquiry")}&body=${encodeURIComponent(`I'd like to order:\n${summary}\nTotal: ${money.format(total)}`)}`;
     foot.innerHTML = `
       <div class="subtotal"><span>Subtotal</span><span>${money.format(total)}</span></div>
       <p class="note">Complimentary shipping. Taxes calculated at checkout.</p>
-      ${wa ? `<a class="btn btn-whatsapp" href="${wa}" target="_blank" rel="noopener" style="margin:0 0 10px">Order on WhatsApp</a>` : ""}
-      <a class="btn btn-dark" href="${mail}">Request order by email</a>`;
+      ${wa ? `<a class="btn btn-whatsapp btn-stack" href="${escapeHtml(wa)}" target="_blank" rel="noopener noreferrer">Order on WhatsApp</a>` : ""}
+      <a class="btn btn-dark" href="${escapeHtml(mail)}">Request order by email</a>`;
   }
 
   /* ---------- Actions ---------- */
@@ -277,6 +302,8 @@
   }
 
   function addToBag(id) {
+    if (!isKnownId(id)) return;
+    if ((state.bag[id] || 0) >= MAX_QTY) return toast(`Maximum ${MAX_QTY} per item. Message us for larger orders.`);
     state.bag[id] = (state.bag[id] || 0) + 1;
     save(); renderCounts();
     if (state.drawer) renderDrawer();
@@ -284,11 +311,13 @@
   }
 
   function setQty(id, qty) {
-    if (qty <= 0) delete state.bag[id]; else state.bag[id] = qty;
+    if (!isKnownId(id)) return;
+    if (!(qty > 0)) delete state.bag[id]; else state.bag[id] = Math.min(qty, MAX_QTY);
     save(); renderCounts(); renderDrawer();
   }
 
   function toggleWish(id) {
+    if (!isKnownId(id)) return;
     const on = !state.wishlist.has(id);
     on ? state.wishlist.add(id) : state.wishlist.delete(id);
     save(); renderCounts(); renderGrid(); updateModalWish();
@@ -345,8 +374,8 @@
   $("#heroTagline").textContent = STORE.tagline;
   $("#year").textContent = new Date().getFullYear();
   const contact = [`<a href="mailto:${escapeHtml(STORE.email)}">${escapeHtml(STORE.email)}</a>`];
-  if (STORE.whatsapp) contact.push(`<a href="https://wa.me/${STORE.whatsapp}" target="_blank" rel="noopener">WhatsApp</a>`);
-  if (STORE.instagram) contact.push(`<a href="https://instagram.com/${escapeHtml(STORE.instagram)}" target="_blank" rel="noopener">Instagram</a>`);
+  if (WA_NUMBER) contact.push(`<a href="https://wa.me/${WA_NUMBER}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`);
+  if (IG_HANDLE) contact.push(`<a href="https://instagram.com/${IG_HANDLE}" target="_blank" rel="noopener noreferrer">Instagram</a>`);
   $("#footerContact").innerHTML = contact.join(" · ");
 
   renderNav();

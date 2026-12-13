@@ -60,6 +60,8 @@ img { display: block; max-width: 100%; }
 .btn-outline:hover, .btn-outline.on { background: var(--ink); color: #fff; }
 .btn-whatsapp { background: #1f7a4d; color: #fff; width: 100%; margin-top: 10px; }
 .btn-whatsapp:hover { background: #17603c; }
+.btn-stack { margin: 0 0 10px; }
+.btn-small { padding: 8px 12px; font-size: 11px; }
 
 /* Brand strip */
 .brand-strip { border-bottom: 1px solid var(--line); background: #fff; }
